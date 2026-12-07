@@ -10,7 +10,7 @@ import { ApiProperty } from '@nestjs/swagger';
 
 export class RegisterStudentDto {
   @ApiProperty({
-    description: 'Nombre del usuario',
+    description: 'Nombre del estudiante',
     example: 'Juan',
   })
   @IsString()
@@ -22,7 +22,7 @@ export class RegisterStudentDto {
   firstName: string;
 
   @ApiProperty({
-    description: 'Apellido del usuario',
+    description: 'Apellido del estudiante',
     example: 'Orozco',
   })
   @IsString()
@@ -34,19 +34,19 @@ export class RegisterStudentDto {
   lastName: string;
 
   @ApiProperty({
-    description: 'Documento del usuario',
+    description: 'Documento del estudiante',
     example: '1234567890',
   })
   @IsString()
   @IsNotEmpty({ message: 'El documento es obligatorio' })
   @MinLength(10, { message: 'El documento debe tener mínimo 10 caracteres' })
   @MaxLength(30, {
-    message: 'El apellido no puede superar los $constraint1 caracteres',
+    message: 'El documento no puede superar los $constraint1 caracteres',
   })
   document: string;
 
   @ApiProperty({
-    description: 'Email del usuario',
+    description: 'Email del estudiante',
     example: 'juan@gmail.com',
   })
   @IsEmail({}, { message: 'El correo no tiene un formato válido' })
@@ -57,7 +57,7 @@ export class RegisterStudentDto {
   email: string;
 
   @ApiProperty({
-    description: 'Contraseña del usuario',
+    description: 'Contraseña del estudiante',
     example: 'contraseña123',
   })
   @IsString()
