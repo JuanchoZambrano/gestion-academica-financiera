@@ -1,0 +1,259 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  ADMIN
+  RECEPTIONIST
+  TEACHER
+  STUDENT
+}
+
+enum UserStatus {
+  PENDING
+  ACTIVE
+  SUSPENDED
+  INACTIVE
+}
+
+enum PeriodStatus {
+  PLANNED
+  ACTIVE
+  FINISHED
+}
+
+enum EnrollmentStatus {
+  ACTIVE
+  CANCELLED
+}
+
+enum WeekDay {
+  MONDAY
+  TUESDAY
+  WEDNESDAY
+  THURSDAY
+  FRIDAY
+  SATURDAY
+  SUNDAY
+}
+
+enum ObligationType {
+  ENROLLMENT
+  REGISTRATION
+  MONTHLY_FEE
+  OTHER
+}
+
+enum ObligationStatus {
+  PENDING
+  PARTIAL
+  PAID
+  OVERDUE
+}
+
+enum PaymentMethod {
+  CASH
+  BANK_TRANSFER
+  ONLINE_GATEWAY
+}
+
+enum PaymentStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model User {
+  id        Int        @id @default(autoincrement())
+  firstName String     @db.VarChar(100)
+  lastName  String     @db.VarChar(100)
+  document  String     @unique @db.VarChar(30)
+  email     String     @unique @db.VarChar(150)
+  phone     String?    @db.VarChar(20)
+  password  String     @db.VarChar(255)
+  role      UserRole
+  status    UserStatus @default(PENDING)
+  createdAt DateTime   @default(now())
+
+  student Student?
+  teacher Teacher?
+
+  verifiedPayments Payment[] @relation("PaymentVerifier")
+
+  @@map("users")
+}
+
+model Student {
+  id             Int    @id @default(autoincrement())
+  userId         Int    @unique
+  enrollmentCode String @unique @db.VarChar(30)
+
+  user User @relation(fields: [userId], references: [id])
+
+  enrollments Enrollment[]
+  submissions Submission[]
+  obligations EconomicObligation[]
+  payments    Payment[]
+
+  @@map("students")
+}
+
+model Teacher {
+  id        Int      @id @default(autoincrement())
+  userId    Int      @unique
+  specialty String   @db.VarChar(100)
+  hireDate  DateTime @db.Date
+
+  user   User         @relation(fields: [userId], references: [id])
+  groups ClassGroup[]
+
+  @@map("teachers")
+}
+
+model AcademicPeriod {
+  id         Int          @id @default(autoincrement())
+  name       String       @db.VarChar(50)
+  startDate  DateTime     @db.Date
+  endDate    DateTime     @db.Date
+  maxCredits Int
+  status     PeriodStatus @default(PLANNED)
+
+  groups      ClassGroup[]
+  obligations EconomicObligation[]
+
+  @@map("academic_periods")
+}
+
+model Subject {
+  id               Int     @id @default(autoincrement())
+  name             String  @unique @db.VarChar(100)
+  description      String? @db.Text
+  credits          Int
+  registrationCost Decimal @db.Decimal(10, 2)
+  monthlyCost      Decimal @db.Decimal(10, 2)
+
+  groups ClassGroup[]
+
+  @@map("subjects")
+}
+
+model ClassGroup {
+  id          Int    @id @default(autoincrement())
+  subjectId   Int
+  periodId    Int
+  teacherId   Int
+  groupCode   String @db.VarChar(30)
+  classroom   String @db.VarChar(50)
+  maxCapacity Int
+
+  subject Subject        @relation(fields: [subjectId], references: [id])
+  period  AcademicPeriod @relation(fields: [periodId], references: [id])
+  teacher Teacher        @relation(fields: [teacherId], references: [id])
+
+  schedules   Schedule[]
+  enrollments Enrollment[]
+  assignments Assignment[]
+
+  @@unique([periodId, groupCode])
+  @@map("class_groups")
+}
+
+model Schedule {
+  id        Int      @id @default(autoincrement())
+  groupId   Int
+  weekDay   WeekDay
+  startTime DateTime @db.Time(0)
+  endTime   DateTime @db.Time(0)
+
+  group ClassGroup @relation(fields: [groupId], references: [id])
+
+  @@unique([groupId, weekDay, startTime])
+  @@map("schedules")
+}
+
+model Enrollment {
+  id         Int              @id @default(autoincrement())
+  studentId  Int
+  groupId    Int
+  enrolledAt DateTime         @default(now())
+  status     EnrollmentStatus @default(ACTIVE)
+
+  student Student    @relation(fields: [studentId], references: [id])
+  group   ClassGroup @relation(fields: [groupId], references: [id])
+
+  @@unique([studentId, groupId])
+  @@map("enrollments")
+}
+
+model Assignment {
+  id           Int      @id @default(autoincrement())
+  groupId      Int
+  title        String   @db.VarChar(150)
+  instructions String   @db.Text
+  publishedAt  DateTime @default(now())
+  dueDate      DateTime
+
+  group       ClassGroup   @relation(fields: [groupId], references: [id])
+  submissions Submission[]
+
+  @@map("assignments")
+}
+
+model Submission {
+  id           Int      @id @default(autoincrement())
+  assignmentId Int
+  studentId    Int
+  textResponse String?  @db.Text
+  fileUrl      String?  @db.VarChar(255)
+  submittedAt  DateTime @default(now())
+
+  assignment Assignment @relation(fields: [assignmentId], references: [id])
+  student    Student    @relation(fields: [studentId], references: [id])
+
+  @@unique([assignmentId, studentId])
+  @@map("submissions")
+}
+
+model EconomicObligation {
+  id          Int              @id @default(autoincrement())
+  studentId   Int
+  periodId    Int?
+  type        ObligationType
+  description String?          @db.Text
+  amount      Decimal          @db.Decimal(10, 2)
+  issuedAt    DateTime         @db.Date
+  dueDate     DateTime         @db.Date
+  status      ObligationStatus @default(PENDING)
+
+  student  Student         @relation(fields: [studentId], references: [id])
+  period   AcademicPeriod? @relation(fields: [periodId], references: [id])
+  payments Payment[]
+
+  @@map("obligations")
+}
+
+model Payment {
+  id            Int           @id @default(autoincrement())
+  studentId     Int
+  obligationId  Int
+  paymentMethod PaymentMethod
+  amount        Decimal       @db.Decimal(10, 2)
+  status        PaymentStatus @default(PENDING)
+  reference     String?       @db.VarChar(100)
+  verifiedById  Int?
+  paymentDate   DateTime?
+  createdAt     DateTime      @default(now())
+  verifiedAt    DateTime?
+
+  student    Student            @relation(fields: [studentId], references: [id])
+  obligation EconomicObligation @relation(fields: [obligationId], references: [id])
+
+  verifier User? @relation("PaymentVerifier", fields: [verifiedById], references: [id])
+
+  @@map("payments")
+}
