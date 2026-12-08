@@ -14,7 +14,6 @@ async function main() {
 
   const password = await bcrypt.hash('Password123!', 10);
 
-  // USERS
   const admin = await prisma.user.upsert({
     where: { email: 'admin@test.com' },
     update: {},
@@ -85,7 +84,6 @@ async function main() {
     },
   });
 
-  // STUDENT PROFILES
   const student = await prisma.student.upsert({
     where: { userId: studentUser.id },
     update: {},
@@ -104,7 +102,6 @@ async function main() {
     },
   });
 
-  // TEACHER PROFILE
   const teacher = await prisma.teacher.upsert({
     where: { userId: teacherUser.id },
     update: {},
@@ -115,7 +112,6 @@ async function main() {
     },
   });
 
-  // ACADEMIC PERIOD
   let period = await prisma.academicPeriod.findFirst({
     where: { name: '2026 - First Semester' },
   });
@@ -132,7 +128,6 @@ async function main() {
     });
   }
 
-  // SUBJECT
   const subject = await prisma.subject.upsert({
     where: { name: 'Database Fundamentals' },
     update: {},
@@ -145,7 +140,6 @@ async function main() {
     },
   });
 
-  // CLASS GROUP
   const group = await prisma.classGroup.upsert({
     where: {
       periodId_groupCode: {
@@ -164,7 +158,6 @@ async function main() {
     },
   });
 
-  // SCHEDULE
   const scheduleExists = await prisma.schedule.findFirst({
     where: {
       groupId: group.id,
@@ -184,7 +177,6 @@ async function main() {
     });
   }
 
-  // ENROLLMENT
   await prisma.enrollment.upsert({
     where: {
       studentId_groupId: {
@@ -200,7 +192,6 @@ async function main() {
     },
   });
 
-  // ASSIGNMENT
   let assignment = await prisma.assignment.findFirst({
     where: {
       groupId: group.id,
@@ -220,7 +211,6 @@ async function main() {
     });
   }
 
-  // SUBMISSION
   await prisma.submission.upsert({
     where: {
       assignmentId_studentId: {
@@ -236,7 +226,6 @@ async function main() {
     },
   });
 
-  // ECONOMIC OBLIGATION
   let obligation = await prisma.economicObligation.findFirst({
     where: {
       studentId: student.id,
@@ -261,7 +250,6 @@ async function main() {
     });
   }
 
-  // PAYMENT
   const paymentExists = await prisma.payment.findFirst({
     where: {
       reference: 'SEED-PAY-001',

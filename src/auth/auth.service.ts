@@ -1,12 +1,19 @@
 import {
+  BadRequestException,
   ConflictException,
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
+import {
+  UserRole,
+  UserStatus,
+  ObligationType,
+  ObligationStatus,
+} from '../generated/prisma/client.js';
+import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
-import { UserRole, UserStatus } from '../generated/prisma/client.js';
-import { randomUUID } from 'node:crypto';
 import bcrypt from 'bcrypt';
+import { randomUUID } from 'node:crypto';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { RegisterStudentDto } from './dto/register-student.dto.js';
 import { LoginDto } from './dto/login.dto.js';
@@ -16,6 +23,7 @@ export class AuthService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly jwtService: JwtService,
+    private readonly configService: ConfigService,
   ) {}
 
   async registerStudent(dto: RegisterStudentDto) {
@@ -29,44 +37,104 @@ export class AuthService {
       throw new ConflictException('El correo o el documento ya existen.');
     }
 
+    const registrationFee = Number(
+      this.configService.getOrThrow<string>('REGISTRATION_FEE'),
+    );
+
+    const paymentDays = Number(
+      this.configService.getOrThrow<string>('REGISTRATION_PAYMENT_DAYS'),
+    );
+
+    const currency = this.configService.getOrThrow<string>('CURRENCY');
+
     const hashedPassword = await bcrypt.hash(dto.password, 10);
 
-    const student = await this.prisma.user.create({
-      data: {
-        ...dto,
-        password: hashedPassword,
-        role: UserRole.STUDENT,
-        status: UserStatus.PENDING,
-        student: {
-          create: {
-            enrollmentCode: `STU-${randomUUID().slice(0, 8).toUpperCase()}`,
+    const now = new Date();
+    const dueDate = new Date(now);
+    dueDate.setDate(dueDate.getDate() + paymentDays);
+
+    const result = await this.prisma.$transaction(async (tx) => {
+      const user = await tx.user.create({
+        data: {
+          firstName: dto.firstName,
+          lastName: dto.lastName,
+          document: dto.document,
+          email: dto.email,
+          phone: dto.phone,
+          password: hashedPassword,
+          role: UserRole.STUDENT,
+          status: UserStatus.PENDING,
+
+          student: {
+            create: {
+              enrollmentCode: randomUUID(),
+            },
           },
         },
-      },
-      select: {
-        id: true,
-        firstName: true,
-        lastName: true,
-        email: true,
-        role: true,
-        status: true,
-        student: {
-          select: {
-            enrollmentCode: true,
+        select: {
+          id: true,
+          firstName: true,
+          lastName: true,
+          email: true,
+          role: true,
+          status: true,
+          student: {
+            select: {
+              id: true,
+              enrollmentCode: true,
+            },
           },
         },
-      },
+      });
+
+      const studentId = user.student!.id;
+
+      const obligation = await tx.economicObligation.create({
+        data: {
+          studentId,
+          type: ObligationType.REGISTRATION,
+          description: 'Deuda del registro del estudiante.',
+          amount: registrationFee,
+          issuedAt: now,
+          currency: currency,
+          dueDate,
+          status: ObligationStatus.PENDING,
+        },
+      });
+
+      return {
+        user,
+        obligation,
+      };
     });
 
     return {
-      message: 'Estudiante registrado exitosamente, pendiente por aprobar.',
-      student,
+      message: 'Estudiante registrado exitosamente',
+      student: result.user.student,
+      user: {
+        id: result.user.id,
+        firstName: result.user.firstName,
+        lastName: result.user.lastName,
+        email: result.user.email,
+        role: result.user.role,
+        status: result.user.status,
+      },
+      obligation: {
+        id: result.obligation.id,
+        type: result.obligation.type,
+        amount: result.obligation.amount,
+        currency: result.obligation.currency,
+        status: result.obligation.status,
+        dueDate: result.obligation.dueDate,
+      },
     };
   }
 
   async login(dto: LoginDto) {
     const user = await this.prisma.user.findUnique({
-      where: { email: dto.email },
+      where: {
+        email: dto.email,
+      },
     });
 
     if (!user) {
