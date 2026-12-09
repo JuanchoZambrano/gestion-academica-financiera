@@ -117,76 +117,60 @@ export class StudentsService {
       },
     });
   }
-  
-  async approveStudent(id: number) {
+
+  async approveStudent(studentId: number) {
     return this.prisma.$transaction(async (tx) => {
       const student = await tx.student.findUnique({
-        where: { id },
-        select: {
-          id: true,
-          user: {
-            select: {
-              id: true,
-              status: true,
+        where: { id: studentId },
+        include: {
+          user: true,
+          obligations: {
+            where: {
+              type: ObligationType.REGISTRATION,
+            },
+            include: {
+              payments: {
+                where: {
+                  status: PaymentStatus.APPROVED,
+                },
+              },
             },
           },
         },
       });
 
       if (!student) {
-        throw new NotFoundException(`Estudiante de ID: ${id} no encontrado.`);
+        throw new NotFoundException('Estudiante no encontrado');
       }
 
       if (student.user.status !== UserStatus.PENDING) {
         throw new BadRequestException(
-          'El estudiante no está pendiente por aprobar.',
+          'El estudiante no está pendiente de aprobación',
         );
       }
 
-      const obligations = await tx.economicObligation.aggregate({
-        where: {
-          studentId: id,
-          type: ObligationType.REGISTRATION,
-        },
-        _sum: {
-          amount: true,
-        },
-      });
-
-      const requiredAmount = obligations._sum.amount;
-
-      if (!requiredAmount) {
+      if (student.obligations.length === 0) {
         throw new BadRequestException(
-          'El estudiante no tiene una deuda a pagar.',
+          'El estudiante no tiene una obligación de inscripción',
         );
       }
 
-      const payments = await tx.payment.aggregate({
-        where: {
-          studentId: id,
-          status: PaymentStatus.APPROVED,
-          obligation: {
-            is: {
-              type: ObligationType.REGISTRATION,
-            },
-          },
-        },
-        _sum: {
-          amount: true,
-        },
-      });
-
-      const paidAmount = payments._sum.amount;
-
-      if (!paidAmount || paidAmount.lessThan(requiredAmount)) {
-        throw new BadRequestException(
-          'El pago del registro no se completó o es incorrecto.',
+      for (const obligation of student.obligations) {
+        const paidAmount = obligation.payments.reduce(
+          (total, payment) => total + Number(payment.amount),
+          0,
         );
+
+        if (paidAmount < Number(obligation.amount)) {
+          throw new BadRequestException(
+            'El estudiante todavía tiene pagos de inscripción pendientes',
+          );
+        }
       }
 
       await tx.economicObligation.updateMany({
         where: {
-          studentId: id,
+          studentId,
           type: ObligationType.REGISTRATION,
         },
         data: {
@@ -195,17 +179,17 @@ export class StudentsService {
       });
 
       await tx.user.update({
-        where: {
-          id: student.user.id,
-        },
+        where: { id: student.userId },
         data: {
           status: UserStatus.ACTIVE,
         },
       });
 
       return {
-        message: 'Estudiante aprobado exitosamente!',
-        studentId: id,
+        message: 'Estudiante aprobado exitosamente',
+        studentId,
+        userId: student.userId,
+        status: UserStatus.ACTIVE,
       };
     });
   }

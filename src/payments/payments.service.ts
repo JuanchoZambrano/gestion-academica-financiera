@@ -6,7 +6,11 @@ import {
 
 import { PrismaService } from '../prisma/prisma.service.js';
 import { CreatePaymentDto } from './dto/create-payment.dto.js';
-import { ObligationStatus, ObligationType, PaymentStatus } from '../generated/prisma/enums.js';
+import {
+  ObligationStatus,
+  ObligationType,
+  PaymentStatus,
+} from '../generated/prisma/enums.js';
 
 @Injectable()
 export class PaymentsService {
@@ -209,6 +213,131 @@ export class PaymentsService {
         'Pago de inscripción registrado exitosamente. Pendiente de verificación.',
       payment,
       remainingAmount,
+    };
+  }
+
+  async findPendingPayments() {
+    return this.prisma.payment.findMany({
+      where: {
+        status: PaymentStatus.PENDING,
+      },
+      include: {
+        student: {
+          include: {
+            user: {
+              select: {
+                firstName: true,
+                lastName: true,
+                document: true,
+                email: true,
+              },
+            },
+          },
+        },
+        obligation: true,
+      },
+      orderBy: {
+        createdAt: 'asc',
+      },
+    });
+  }
+
+  async approvePayment(paymentId: number, verifierId: number) {
+    return this.prisma.$transaction(async (tx) => {
+      const payment = await tx.payment.findUnique({
+        where: { id: paymentId },
+        include: {
+          obligation: true,
+        },
+      });
+
+      if (!payment) {
+        throw new NotFoundException('Pago no encontrado');
+      }
+
+      if (payment.status !== PaymentStatus.PENDING) {
+        throw new BadRequestException('Este pago ya fue verificado');
+      }
+
+      const now = new Date();
+
+      await tx.payment.update({
+        where: { id: paymentId },
+        data: {
+          status: PaymentStatus.APPROVED,
+          verifiedById: verifierId,
+          verifiedAt: now,
+          paymentDate: now,
+        },
+      });
+
+      const approvedPayments = await tx.payment.aggregate({
+        where: {
+          obligationId: payment.obligationId,
+          status: PaymentStatus.APPROVED,
+        },
+        _sum: {
+          amount: true,
+        },
+      });
+
+      const totalPaid = Number(approvedPayments._sum.amount ?? 0);
+
+      const obligationAmount = Number(payment.obligation.amount);
+
+      if (totalPaid > obligationAmount) {
+        throw new BadRequestException(
+          'El total de pagos aprobados supera el valor de la obligación',
+        );
+      }
+
+      const newStatus =
+        totalPaid >= obligationAmount
+          ? ObligationStatus.PAID
+          : ObligationStatus.PARTIAL;
+
+      await tx.economicObligation.update({
+        where: { id: payment.obligationId },
+        data: {
+          status: newStatus,
+        },
+      });
+
+      return {
+        message: 'Pago aprobado exitosamente',
+        paymentId,
+        totalPaid,
+        remainingAmount: obligationAmount - totalPaid,
+        obligationStatus: newStatus,
+      };
+    });
+  }
+
+  async rejectPayment(paymentId: number, verifierId: number) {
+    const payment = await this.prisma.payment.findUnique({
+      where: { id: paymentId },
+    });
+
+    if (!payment) {
+      throw new NotFoundException('Pago no encontrado');
+    }
+
+    if (payment.status !== PaymentStatus.PENDING) {
+      throw new BadRequestException('Este pago ya fue verificado');
+    }
+
+    const rejectedPayment = await this.prisma.payment.update({
+      where: { id: paymentId },
+      data: {
+        status: PaymentStatus.REJECTED,
+        verifiedById: verifierId,
+        verifiedAt: new Date(),
+      },
+    });
+
+    return {
+      message: 'Pago rechazado exitosamente',
+      payment: rejectedPayment,
     };
   }
 }
