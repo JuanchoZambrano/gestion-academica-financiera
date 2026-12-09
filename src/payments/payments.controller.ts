@@ -1,4 +1,14 @@
-import { Body, Controller, Get, Post, Req, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Post,
+  Req,
+  UseGuards,
+  Patch,
+  ParseIntPipe,
+  Param,
+} from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { PaymentsService } from './payments.service.js';
 import { CreatePaymentDto } from './dto/create-payment.dto.js';
@@ -41,5 +51,26 @@ export class PaymentsController {
       req.user.studentId,
       dto,
     );
+  }
+
+  @Get('pending')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN, UserRole.RECEPTIONIST)
+  findPendingPayments() {
+    return this.paymentsService.findPendingPayments();
+  }
+
+  @Patch(':id/approve')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN, UserRole.RECEPTIONIST)
+  approvePayment(@Param('id', ParseIntPipe) id: number, @Req() req: any) {
+    return this.paymentsService.approvePayment(id, req.user.id);
+  }
+
+  @Patch(':id/reject')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN, UserRole.RECEPTIONIST)
+  rejectPayment(@Param('id', ParseIntPipe) id: number, @Req() req: any) {
+    return this.paymentsService.rejectPayment(id, req.user.id);
   }
 }
