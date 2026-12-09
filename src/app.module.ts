@@ -8,6 +8,7 @@ import { AuthModule } from './auth/auth.module.js';
 import { UsersModule } from './users/users.module.js';
 import { StudentsModule } from './students/students.module.js';
 import { PaymentsModule } from './payments/payments.module.js';
+import { AcademicPeriodsModule } from './academic-periods/academic-periods.module.js';
 
 @Module({
   imports: [
@@ -26,6 +27,7 @@ import { PaymentsModule } from './payments/payments.module.js';
     UsersModule,
     StudentsModule,
     PaymentsModule,
+    AcademicPeriodsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
