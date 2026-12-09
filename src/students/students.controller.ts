@@ -14,7 +14,7 @@ import { Roles } from '../auth/decorators/roles.decorator.js';
 import { UserRole } from '../generated/prisma/enums.js';
 
 @ApiTags('Students')
-@ApiBearerAuth()
+@ApiBearerAuth('access-token')
 @Controller('students')
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles(UserRole.RECEPTIONIST, UserRole.ADMIN)
