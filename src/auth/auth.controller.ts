@@ -16,4 +16,9 @@ export class AuthController {
   login(@Body() dto: LoginDto) {
     return this.authService.login(dto);
   }
+
+  @Post('registration-access')
+  createRegistrationToken(@Body() dto: LoginDto) {
+    return this.authService.createRegistrationToken(dto);
+  }
 }

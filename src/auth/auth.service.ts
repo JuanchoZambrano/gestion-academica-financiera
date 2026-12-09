@@ -166,4 +166,57 @@ export class AuthService {
       token,
     };
   }
+
+  async createRegistrationToken(dto: LoginDto) {
+  const user = await this.prisma.user.findUnique({
+    where: { email: dto.email },
+  });
+
+  if (!user) {
+    throw new UnauthorizedException('Credenciales incorrectas');
+  }
+
+  const passwordValid = await bcrypt.compare(
+    dto.password,
+    user.password,
+  );
+
+  if (!passwordValid) {
+    throw new UnauthorizedException('Credenciales incorrectas');
+  }
+
+  if (
+    user.role !== UserRole.STUDENT ||
+    user.status !== UserStatus.PENDING
+  ) {
+    throw new UnauthorizedException(
+      'Este acceso es exclusivo para estudiantes pendientes',
+    );
+  }
+
+  const student = await this.prisma.student.findUnique({
+    where: { userId: user.id },
+    select: { id: true },
+  });
+
+  if (!student) {
+    throw new UnauthorizedException('Perfil de estudiante no encontrado');
+  }
+
+  const accessToken = await this.jwtService.signAsync(
+    {
+      sub: user.id,
+      purpose: 'REGISTRATION_PAYMENT',
+    },
+    {
+      expiresIn: '30m',
+    },
+  );
+
+  return {
+    message: 'Acceso temporal de inscripción generado',
+    accessToken,
+    expiresIn: '30m',
+  };
+}
 }

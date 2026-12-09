@@ -22,14 +22,34 @@ async function bootstrap() {
 
   const config = new DocumentBuilder()
     .setTitle('Sistema de Gestión Académica')
-    .setDescription('API REST para la gestión académica')
+    .setDescription('API REST para la gestión académica, estudiantes y pagos.')
     .setVersion('1.0')
-    .addBearerAuth()
+    .addBearerAuth(
+      {
+        type: 'http',
+        scheme: 'bearer',
+        bearerFormat: 'JWT',
+        in: 'header',
+      },
+      'access-token',
+    )
     .build();
 
   const document = SwaggerModule.createDocument(app, config);
 
   SwaggerModule.setup('api/docs', app, document);
+
+  SwaggerModule.setup('api/docs', app, document, {
+    swaggerOptions: {
+      persistAuthorization: true,
+      filter: true,
+      displayRequestDuration: true,
+      docExpansion: 'none',
+      operationsSorter: 'alpha',
+      tagsSorter: 'alpha',
+      tryItOutEnabled: true,
+    },
+  });
 
   await app.listen(port);
   console.log(`API corriendo en http://localhost:${port}`);
