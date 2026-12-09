@@ -9,6 +9,8 @@ import { UsersModule } from './users/users.module.js';
 import { StudentsModule } from './students/students.module.js';
 import { PaymentsModule } from './payments/payments.module.js';
 import { AcademicPeriodsModule } from './academic-periods/academic-periods.module.js';
+import { SubjectsModule } from './subjects/subjects.module.js';
+import { ClassGroupsModule } from './class-groups/class-groups.module.js';
 
 @Module({
   imports: [
@@ -28,6 +30,8 @@ import { AcademicPeriodsModule } from './academic-periods/academic-periods.modul
     StudentsModule,
     PaymentsModule,
     AcademicPeriodsModule,
+    SubjectsModule,
+    ClassGroupsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
