@@ -3,9 +3,20 @@ import { ValidationPipe } from '@nestjs/common';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import { AppModule } from './app.module.js';
 import { ConfigService } from '@nestjs/config';
+import { RequestHandler } from 'express';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+
+  const webhookLogger: RequestHandler = (req, res, next) => {
+    if (req.originalUrl.includes('/payments/mockpay/webhook')) {
+      console.log('PETICIÓN WEBHOOK RECIBIDA:', req.method, req.originalUrl);
+    }
+
+    next();
+  };
+
+  app.use(webhookLogger);
 
   const configService = app.get(ConfigService);
   const port = configService.getOrThrow<number>('PORT');
