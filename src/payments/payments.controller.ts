@@ -51,7 +51,8 @@ export class PaymentsController {
 
   @Post('mockpay/webhook')
   processMockPayWebhook(@Body() dto: MockPayWebhookDto) {
-    console.log('Webhook de MockPay recibido:', dto);
+    console.log('WEBHOOK DTO RECIBIDO:', dto);
+
     return this.paymentsService.processMockPayWebhook(dto);
   }
 
