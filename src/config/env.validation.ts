@@ -20,4 +20,10 @@ export const envValidationSchema = Joi.object({
       'string.pattern.base':
         'JWT_EXPIRES_IN debe tener un formato válido (ej. 15m, 2h, 7d)',
     }),
+
+  MOCKPAY_API_URL: Joi.string()
+    .uri({ scheme: ['https'] })
+    .required(),
+
+  MOCKPAY_SECRET_KEY: Joi.string().min(10).required(),
 });

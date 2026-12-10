@@ -107,8 +107,19 @@ export class AuthService {
       };
     });
 
+    const registrationToken = await this.jwtService.signAsync(
+      {
+        sub: result.user.id,
+        purpose: 'REGISTRATION_PAYMENT',
+      },
+      {
+        expiresIn: '30m',
+      },
+    );
+
     return {
       message: 'Estudiante registrado exitosamente',
+      registrationToken,
       student: result.user.student,
       user: {
         id: result.user.id,
