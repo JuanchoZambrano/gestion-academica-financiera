@@ -3,14 +3,13 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-
 import { PrismaService } from '../prisma/prisma.service.js';
 import { CreatePaymentDto } from './dto/create-payment.dto.js';
 import {
   ObligationStatus,
   ObligationType,
   PaymentStatus,
-} from '../generated/prisma/enums.js';
+} from '../generated/prisma/client.js';
 
 @Injectable()
 export class PaymentsService {

@@ -9,7 +9,7 @@ import {
   Post,
   UseGuards,
 } from '@nestjs/common';
-import { UserRole } from '../generated/prisma/enums.js';
+import { UserRole } from '../generated/prisma/client.js';
 import { Roles } from '../auth/decorators/roles.decorator.js';
 import { CreateSubjectDto } from './dto/create-subject.dto.js';
 import { UpdateSubjectDto } from './dto/update-subject.dto.js';

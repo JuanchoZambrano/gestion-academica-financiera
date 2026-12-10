@@ -17,7 +17,7 @@ import { UpdateAssignmentDto } from './dto/update-assignment.dto.js';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 import { RolesGuard } from '../auth/guards/roles.guard.js';
 import { Roles } from '../auth/decorators/roles.decorator.js';
-import { UserRole } from '../generated/prisma/enums.js';
+import { UserRole } from '../generated/prisma/client.js';
 
 interface AuthenticatedRequest {
   user: {

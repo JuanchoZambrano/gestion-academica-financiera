@@ -7,6 +7,10 @@ export const envValidationSchema = Joi.object({
     .uri({ scheme: ['postgresql'] })
     .required(),
 
+  DIRECT_URL: Joi.string()
+    .uri({ scheme: ['postgresql'] })
+    .required(),
+
   PORT: Joi.number().integer().min(1).max(65535).default(3000),
 
   JWT_EXPIRES_IN: Joi.string()

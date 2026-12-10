@@ -12,8 +12,7 @@ import {
   MaxLength,
   Min,
 } from 'class-validator';
-
-import { PeriodStatus } from '../../generated/prisma/enums.js';
+import { PeriodStatus } from '../../generated/prisma/client.js';
 
 export class CreateAcademicPeriodDto {
   @ApiProperty({

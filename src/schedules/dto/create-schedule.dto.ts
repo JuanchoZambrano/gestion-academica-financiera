@@ -8,7 +8,7 @@ import {
   Matches,
 } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
-import { WeekDay } from '../../generated/prisma/enums.js';
+import { WeekDay } from '../../generated/prisma/client.js';
 
 export class CreateScheduleDto {
   @ApiProperty({

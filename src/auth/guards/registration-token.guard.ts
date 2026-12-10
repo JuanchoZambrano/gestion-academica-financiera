@@ -4,11 +4,9 @@ import {
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
-
 import { JwtService } from '@nestjs/jwt';
 import { PrismaService } from '../../prisma/prisma.service.js';
-
-import { UserRole, UserStatus } from '../../generated/prisma/enums.js';
+import { UserRole, UserStatus } from '../../generated/prisma/client.js';
 
 @Injectable()
 export class RegistrationTokenGuard implements CanActivate {

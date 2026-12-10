@@ -14,7 +14,7 @@ import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 import { RolesGuard } from '../auth/guards/roles.guard.js';
 import { Roles } from '../auth/decorators/roles.decorator.js';
-import { UserRole } from '../generated/prisma/enums.js';
+import { UserRole } from '../generated/prisma/client.js';
 import { ClassGroupsService } from './class-groups.service.js';
 import { CreateClassGroupDto } from './dto/create-class-group.dto.js';
 import { UpdateClassGroupDto } from './dto/update-class-group.dto.js';

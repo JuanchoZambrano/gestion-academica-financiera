@@ -1,5 +1,4 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-
 import { PrismaService } from '../prisma/prisma.service.js';
 import { CreateAcademicPeriodDto } from './dto/create-academic-period.dto.js';
 import { UpdateAcademicPeriodDto } from './dto/update-academic-period.dto.js';

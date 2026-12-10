@@ -10,8 +10,7 @@ import {
   IsNotEmpty,
 } from 'class-validator';
 import { Type, Transform } from 'class-transformer';
-
-import { PaymentMethod } from '../../generated/prisma/enums.js';
+import { PaymentMethod } from '../../generated/prisma/client.js';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class CreatePaymentDto {
