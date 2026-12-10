@@ -11,6 +11,8 @@ import { PaymentsModule } from './payments/payments.module.js';
 import { AcademicPeriodsModule } from './academic-periods/academic-periods.module.js';
 import { SubjectsModule } from './subjects/subjects.module.js';
 import { ClassGroupsModule } from './class-groups/class-groups.module.js';
+import { SchedulesModule } from './schedules/schedules.module.js';
+import { EnrollmentsModule } from './enrollments/enrollments.module.js';
 
 @Module({
   imports: [
@@ -32,6 +34,8 @@ import { ClassGroupsModule } from './class-groups/class-groups.module.js';
     AcademicPeriodsModule,
     SubjectsModule,
     ClassGroupsModule,
+    SchedulesModule,
+    EnrollmentsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

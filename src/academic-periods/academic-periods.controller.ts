@@ -24,7 +24,7 @@ export class AcademicPeriodsController {
   }
 
   @Get()
-  @Roles(UserRole.ADMIN, UserRole.RECEPTIONIST, UserRole.TEACHER)
+  @Roles(UserRole.ADMIN, UserRole.RECEPTIONIST, UserRole.TEACHER, UserRole.STUDENT)
   findAll() {
     return this.academicPeriodsService.findAll();
   }
