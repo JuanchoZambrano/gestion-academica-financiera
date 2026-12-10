@@ -3,7 +3,7 @@ import { ValidationPipe } from '@nestjs/common';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import { AppModule } from './app.module.js';
 import { ConfigService } from '@nestjs/config';
-import { json, RequestHandler } from 'express';
+import { json, type RequestHandler } from 'express';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, {
