@@ -10,7 +10,8 @@ async function bootstrap() {
 
   const webhookLogger: RequestHandler = (req, res, next) => {
     if (req.originalUrl.includes('/payments/mockpay/webhook')) {
-      console.log('PETICIÓN WEBHOOK RECIBIDA:', req.method, req.originalUrl);
+      console.log('WEBHOOK RECIBIDO:', req.method, req.originalUrl);
+      console.log('WEBHOOK BODY:', JSON.stringify(req.body));
     }
 
     next();
