@@ -3,17 +3,21 @@ import { ValidationPipe } from '@nestjs/common';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import { AppModule } from './app.module.js';
 import { ConfigService } from '@nestjs/config';
-import { RequestHandler } from 'express';
+import { json, RequestHandler } from 'express';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create(AppModule, {
+    bodyParser: false,
+  });
+
+  app.use(json());
 
   const webhookLogger: RequestHandler = (req, res, next) => {
     if (req.originalUrl.includes('/payments/mockpay/webhook')) {
       console.log('WEBHOOK RECIBIDO:', req.method, req.originalUrl);
       console.log('CONTENT-TYPE:', req.headers['content-type']);
       console.log('CONTENT-LENGTH:', req.headers['content-length']);
-      console.log('RAW BODY:', req.body);
+      console.log('WEBHOOK BODY:', JSON.stringify(req.body));
     }
 
     next();
