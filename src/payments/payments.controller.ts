@@ -17,6 +17,8 @@ import { RolesGuard } from '../auth/guards/roles.guard.js';
 import { Roles } from '../auth/decorators/roles.decorator.js';
 import { UserRole } from '../generated/prisma/client.js';
 import { RegistrationTokenGuard } from '../auth/guards/registration-token.guard.js';
+import { CreateMockPayPaymentDto } from './dto/create-mockpay-payment.dto.js';
+import { MockPayWebhookDto } from './dto/mockpay-webhook.dto.js';
 
 @ApiTags('Payments')
 @ApiBearerAuth('access-token')
@@ -36,6 +38,20 @@ export class PaymentsController {
   @Roles(UserRole.STUDENT)
   create(@Req() req: any, @Body() dto: CreatePaymentDto) {
     return this.paymentsService.create(req.user.id, dto);
+  }
+
+  @Post('mockpay')
+  @UseGuards(RegistrationTokenGuard)
+  createMockPayPayment(@Req() req: any, @Body() dto: CreateMockPayPaymentDto) {
+    return this.paymentsService.createRegistrationMockPayPayment(
+      req.user.studentId,
+      dto,
+    );
+  }
+
+  @Post('mockpay/webhook')
+  processMockPayWebhook(@Body() dto: MockPayWebhookDto) {
+    return this.paymentsService.processMockPayWebhook(dto);
   }
 
   @Get('registration-obligations')
