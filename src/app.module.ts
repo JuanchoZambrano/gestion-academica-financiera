@@ -13,6 +13,8 @@ import { SubjectsModule } from './subjects/subjects.module.js';
 import { ClassGroupsModule } from './class-groups/class-groups.module.js';
 import { SchedulesModule } from './schedules/schedules.module.js';
 import { EnrollmentsModule } from './enrollments/enrollments.module.js';
+import { AssignmentsService } from './assignments/assignments.service.js';
+import { AssignmentsModule } from './assignments/assignments.module.js';
 
 @Module({
   imports: [
@@ -36,8 +38,9 @@ import { EnrollmentsModule } from './enrollments/enrollments.module.js';
     ClassGroupsModule,
     SchedulesModule,
     EnrollmentsModule,
+    AssignmentsModule,
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [AppService, AssignmentsService],
 })
 export class AppModule {}
