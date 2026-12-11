@@ -16,6 +16,7 @@ import { EnrollmentsModule } from './enrollments/enrollments.module.js';
 import { AssignmentsService } from './assignments/assignments.service.js';
 import { AssignmentsModule } from './assignments/assignments.module.js';
 import { SubmissionsModule } from './submissions/submissions.module.js';
+import { TeachersModule } from './teachers/teachers.module.js';
 
 @Module({
   imports: [
@@ -41,6 +42,7 @@ import { SubmissionsModule } from './submissions/submissions.module.js';
     EnrollmentsModule,
     AssignmentsModule,
     SubmissionsModule,
+    TeachersModule,
   ],
   controllers: [AppController],
   providers: [AppService, AssignmentsService],
