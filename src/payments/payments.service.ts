@@ -89,7 +89,6 @@ export class PaymentsService {
     }
 
     const approvedPayments = await this.prisma.payment.aggregate({
-      //Calculo de pagos anteriores que son aprobados
       where: {
         obligationId: obligation.id,
         studentId: student.id,
@@ -213,107 +212,6 @@ export class PaymentsService {
 
     return {
       message: 'Intención de pago de inscripción creada exitosamente',
-      paymentId: payment.id,
-      transactionId: mockPayIntent.transactionId,
-      checkoutUrl: mockPayIntent.checkoutUrl,
-      amount: dto.amount,
-      remainingAmount,
-    };
-  }
-
-  async createMockPayPayment(userId: number, dto: CreateMockPayPaymentDto) {
-    const student = await this.prisma.student.findUnique({
-      where: { userId },
-      select: { id: true },
-    });
-
-    if (!student) {
-      throw new NotFoundException('Estudiante no encontrado');
-    }
-
-    const obligation = await this.prisma.economicObligation.findFirst({
-      where: {
-        id: dto.obligationId,
-        studentId: student.id,
-      },
-    });
-
-    if (!obligation) {
-      throw new NotFoundException('Obligación no encontrada');
-    }
-
-    if (obligation.status === ObligationStatus.PAID) {
-      throw new BadRequestException('Esta obligación ya está pagada');
-    }
-
-    const pendingPayment = await this.prisma.payment.findFirst({
-      where: {
-        obligationId: obligation.id,
-        studentId: student.id,
-        status: PaymentStatus.PENDING,
-      },
-    });
-
-    if (pendingPayment) {
-      throw new BadRequestException(
-        'Ya existe un pago pendiente para esta obligación',
-      );
-    }
-
-    const approvedPayments = await this.prisma.payment.aggregate({
-      where: {
-        obligationId: obligation.id,
-        studentId: student.id,
-        status: PaymentStatus.APPROVED,
-      },
-      _sum: {
-        amount: true,
-      },
-    });
-
-    const paidAmount = Number(approvedPayments._sum.amount ?? 0);
-    const remainingAmount = Number(obligation.amount) - paidAmount;
-
-    if (dto.amount > remainingAmount) {
-      throw new BadRequestException(
-        `El valor del pago supera el saldo pendiente: ${remainingAmount}`,
-      );
-    }
-
-    const payment = await this.prisma.payment.create({
-      data: {
-        studentId: student.id,
-        obligationId: obligation.id,
-        paymentMethod: PaymentMethod.ONLINE_GATEWAY,
-        amount: dto.amount,
-        status: PaymentStatus.PENDING,
-      },
-    });
-
-    let mockPayIntent;
-
-    try {
-      mockPayIntent = await this.mockPayService.createPaymentIntention(
-        dto.amount,
-        payment.id,
-      );
-    } catch (error) {
-      await this.prisma.payment.delete({
-        where: { id: payment.id },
-      });
-
-      throw error;
-    }
-
-    await this.prisma.payment.update({
-      where: { id: payment.id },
-      data: {
-        reference: mockPayIntent.transactionId,
-      },
-    });
-
-    return {
-      message: 'Intención de pago creada exitosamente',
       paymentId: payment.id,
       transactionId: mockPayIntent.transactionId,
       checkoutUrl: mockPayIntent.checkoutUrl,

@@ -7,12 +7,14 @@ import {
   MaxLength,
   Min,
 } from 'class-validator';
+import { Type } from 'class-transformer';
 
 export class CreateSubmissionDto {
   @ApiProperty({
     description: 'ID de la asignación',
     example: 2,
   })
+  @Type(() => Number)
   @IsInt()
   @Min(1)
   assignmentId!: number;
@@ -24,6 +26,7 @@ export class CreateSubmissionDto {
   @IsOptional()
   @IsString()
   @IsNotEmpty()
+  @MaxLength(5000)
   textResponse?: string;
 
   @ApiPropertyOptional({

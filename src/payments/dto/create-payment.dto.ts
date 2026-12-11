@@ -25,13 +25,19 @@ export class CreatePaymentDto {
   obligationId: number;
 
   @ApiProperty({
-    description: 'Metodo de pago',
-    enum: PaymentMethod,
+    description: 'Método de pago manual',
+    enum: [PaymentMethod.CASH, PaymentMethod.BANK_TRANSFER],
     example: PaymentMethod.BANK_TRANSFER,
   })
-  @IsEnum(PaymentMethod, {
-    message: `El método de pago debe ser uno de los siguientes: ${Object.values(PaymentMethod).join(', ')}`,
-  })
+  @IsEnum(
+    {
+      CASH: PaymentMethod.CASH,
+      BANK_TRANSFER: PaymentMethod.BANK_TRANSFER,
+    },
+    {
+      message: 'El método de pago debe ser CASH o BANK_TRANSFER',
+    },
+  )
   paymentMethod: PaymentMethod;
 
   @ApiProperty({
@@ -42,7 +48,7 @@ export class CreatePaymentDto {
   @Type(() => Number)
   @IsNumber()
   @IsPositive({ message: 'El monto debe ser positivo' })
-  @Min(0.01, { message: 'El monto mínimo a pagar es 10000' })
+  @Min(10000, { message: 'El monto mínimo a pagar es 10000' })
   amount: number;
 
   @ApiProperty({

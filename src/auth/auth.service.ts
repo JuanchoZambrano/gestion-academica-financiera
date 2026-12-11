@@ -107,14 +107,8 @@ export class AuthService {
       };
     });
 
-    const registrationToken = await this.jwtService.signAsync(
-      {
-        sub: result.user.id,
-        purpose: 'REGISTRATION_PAYMENT',
-      },
-      {
-        expiresIn: '30m',
-      },
+    const registrationToken = await this.generateRegistrationToken(
+      result.user.id,
     );
 
     return {
@@ -207,20 +201,24 @@ export class AuthService {
       throw new UnauthorizedException('Perfil de estudiante no encontrado');
     }
 
-    const accessToken = await this.jwtService.signAsync(
-      {
-        sub: user.id,
-        purpose: 'REGISTRATION_PAYMENT',
-      },
-      {
-        expiresIn: '30m',
-      },
-    );
+    const accessToken = await this.generateRegistrationToken(user.id);
 
     return {
       message: 'Acceso temporal de inscripción generado',
       accessToken,
       expiresIn: '30m',
     };
+  }
+
+  private async generateRegistrationToken(userId: number) {
+    return this.jwtService.signAsync(
+      {
+        sub: userId,
+        purpose: 'REGISTRATION_PAYMENT',
+      },
+      {
+        expiresIn: '30m',
+      },
+    );
   }
 }

@@ -1,4 +1,4 @@
-import { IsInt, IsPositive, Min } from 'class-validator';
+import { IsInt, IsNumber, IsPositive, Min } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiProperty } from '@nestjs/swagger';
 
@@ -10,8 +10,7 @@ export class CreateMockPayPaymentDto {
   })
   @Type(() => Number)
   @IsInt({ message: 'La obligación debe ser un número entero' })
-  @IsPositive({ message: 'El ID de la obligación debe ser positivo' })
-  @Min(1)
+  @Min(1, { message: 'El ID de la obligación debe ser mayor o igual a 1' })
   obligationId: number;
 
   @ApiProperty({
@@ -20,6 +19,8 @@ export class CreateMockPayPaymentDto {
     minimum: 0.01,
   })
   @Type(() => Number)
+  @IsNumber({}, { message: 'El monto debe ser un número válido' })
   @IsPositive({ message: 'El monto debe ser positivo' })
+  @Min(0.01, { message: 'El monto mínimo debe ser 0.01' })
   amount: number;
 }

@@ -13,6 +13,7 @@ import {
   Min,
 } from 'class-validator';
 import { PeriodStatus } from '../../generated/prisma/client.js';
+import { Type } from 'class-transformer';
 
 export class CreateAcademicPeriodDto {
   @ApiProperty({
@@ -59,6 +60,7 @@ export class CreateAcademicPeriodDto {
     minimum: 1,
     maximum: 20,
   })
+  @Type(() => Number)
   @IsInt({
     message: 'La cantidad máxima de créditos debe ser un número entero.',
   })

@@ -7,6 +7,7 @@ export class CreateEnrollmentDto {
     description: 'ID del grupo académico en el que se desea matricular.',
     example: 1,
     type: Number,
+    minimum: 1,
   })
   @Type(() => Number)
   @IsInt({

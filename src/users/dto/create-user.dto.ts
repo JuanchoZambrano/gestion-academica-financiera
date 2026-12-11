@@ -81,8 +81,13 @@ export class CreateUserDto {
   })
   password!: string;
 
-  @IsIn([UserRole.ADMIN, UserRole.RECEPTIONIST, UserRole.TEACHER], {
-    message: 'El rol introducido no existe o no es valido',
+  @ApiProperty({
+    description: 'Rol del usuario',
+    enum: [UserRole.RECEPTIONIST, UserRole.TEACHER],
+    example: UserRole.TEACHER,
+  })
+  @IsIn([UserRole.RECEPTIONIST, UserRole.TEACHER], {
+    message: 'Solo se permite crear usuarios con rol RECEPTIONIST o TEACHER',
   })
   role!: UserRole;
 
