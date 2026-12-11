@@ -1,29 +1,11 @@
 import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
-import { AppModule } from './app.module.js';
 import { ConfigService } from '@nestjs/config';
-import { json, type RequestHandler } from 'express';
+import { AppModule } from './app.module.js';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule, {
-    bodyParser: false,
-  });
-
-  app.use(json());
-
-  const webhookLogger: RequestHandler = (req, res, next) => {
-    if (req.originalUrl.includes('/payments/mockpay/webhook')) {
-      console.log('WEBHOOK RECIBIDO:', req.method, req.originalUrl);
-      console.log('CONTENT-TYPE:', req.headers['content-type']);
-      console.log('CONTENT-LENGTH:', req.headers['content-length']);
-      console.log('WEBHOOK BODY:', JSON.stringify(req.body));
-    }
-
-    next();
-  };
-
-  app.use(webhookLogger);
+  const app = await NestFactory.create(AppModule);
 
   const configService = app.get(ConfigService);
   const port = configService.getOrThrow<number>('PORT');
@@ -55,8 +37,6 @@ async function bootstrap() {
 
   const document = SwaggerModule.createDocument(app, config);
 
-  SwaggerModule.setup('api/docs', app, document);
-
   SwaggerModule.setup('api/docs', app, document, {
     swaggerOptions: {
       persistAuthorization: true,
@@ -70,6 +50,7 @@ async function bootstrap() {
   });
 
   await app.listen(port);
+
   console.log(`API corriendo en http://localhost:${port}`);
 }
 
