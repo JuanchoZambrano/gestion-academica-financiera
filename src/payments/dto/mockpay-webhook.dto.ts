@@ -63,4 +63,29 @@ export class MockPayWebhookDto {
   })
   @IsDateString()
   created_at: string;
+
+  @ApiProperty({ example: 'Visa', required: false })
+  @IsOptional()
+  @IsString()
+  card_brand?: string;
+
+  @ApiProperty({ example: '4242', required: false })
+  @IsOptional()
+  @IsString()
+  last4?: string;
+
+  @ApiProperty({ example: '+1 234 567 8900', required: false })
+  @IsOptional()
+  @IsString()
+  customer_phone?: string;
+
+  @ApiProperty({ example: '123 Fake St, NY', required: false })
+  @IsOptional()
+  @IsString()
+  customer_address?: string;
+
+  @ApiProperty({ example: '10001', required: false })
+  @IsOptional()
+  @IsString()
+  customer_zip?: string;
 }
