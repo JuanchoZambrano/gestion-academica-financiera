@@ -6,6 +6,7 @@ import {
 import { PrismaService } from '../prisma/prisma.service.js';
 import { CreateAssignmentDto } from './dto/create-assignment.dto.js';
 import { UpdateAssignmentDto } from './dto/update-assignment.dto.js';
+import { EnrollmentStatus, UserRole } from '../generated/prisma/client.js';
 
 @Injectable()
 export class AssignmentsService {
@@ -49,8 +50,23 @@ export class AssignmentsService {
     });
   }
 
-  async findAll() {
+  async findAll(userId: number, role: UserRole) {
     return this.prisma.assignment.findMany({
+      where:
+        role === UserRole.STUDENT
+          ? {
+              group: {
+                enrollments: {
+                  some: {
+                    student: {
+                      userId,
+                    },
+                    status: EnrollmentStatus.ACTIVE,
+                  },
+                },
+              },
+            }
+          : undefined,
       include: {
         group: {
           include: {
@@ -76,9 +92,23 @@ export class AssignmentsService {
     });
   }
 
-  async findOne(id: number) {
-    const assignment = await this.prisma.assignment.findUnique({
-      where: { id },
+  async findOne(id: number, userId: number, role: UserRole) {
+    const assignment = await this.prisma.assignment.findFirst({
+      where: {
+        id,
+        ...(role === UserRole.STUDENT && {
+          group: {
+            enrollments: {
+              some: {
+                student: {
+                  userId,
+                },
+                status: EnrollmentStatus.ACTIVE,
+              },
+            },
+          },
+        }),
+      },
       include: {
         group: true,
       },
@@ -92,7 +122,13 @@ export class AssignmentsService {
   }
 
   async update(id: number, userId: number, dto: UpdateAssignmentDto) {
-    const assignment = await this.findOne(id);
+    const assignment = await this.prisma.assignment.findUnique({
+      where: { id },
+    });
+
+    if (!assignment) {
+      throw new NotFoundException('Asignación no encontrada.');
+    }
 
     await this.validateTeacherGroup(assignment.groupId, userId);
 
@@ -114,7 +150,13 @@ export class AssignmentsService {
   }
 
   async remove(id: number, userId: number) {
-    const assignment = await this.findOne(id);
+    const assignment = await this.prisma.assignment.findUnique({
+      where: { id },
+    });
+
+    if (!assignment) {
+      throw new NotFoundException('Asignación no encontrada.');
+    }
 
     await this.validateTeacherGroup(assignment.groupId, userId);
 

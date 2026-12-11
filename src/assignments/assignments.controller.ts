@@ -48,8 +48,8 @@ export class AssignmentsController {
     UserRole.STUDENT,
   )
   @ApiOperation({ summary: 'Consultar todas las asignaciones' })
-  findAll() {
-    return this.assignmentsService.findAll();
+  findAll(@Req() req: AuthenticatedRequest) {
+    return this.assignmentsService.findAll(req.user.id, req.user.role);
   }
 
   @Get(':id')
@@ -60,8 +60,11 @@ export class AssignmentsController {
     UserRole.STUDENT,
   )
   @ApiOperation({ summary: 'Consultar una asignación por ID' })
-  findOne(@Param('id', ParseIntPipe) id: number) {
-    return this.assignmentsService.findOne(id);
+  findOne(
+    @Param('id', ParseIntPipe) id: number,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    return this.assignmentsService.findOne(id, req.user.id, req.user.role);
   }
 
   @Patch(':id')

@@ -5,6 +5,7 @@ import {
   IsNotEmpty,
   IsPositive,
   IsString,
+  Max,
   MaxLength,
 } from 'class-validator';
 
@@ -71,5 +72,6 @@ export class CreateClassGroupDto {
   @Type(() => Number)
   @IsInt({ message: 'La capacidad debe ser un número entero.' })
   @IsPositive({ message: 'La capacidad debe ser mayor a 0.' })
+  @Max(30)
   maxCapacity!: number;
 }

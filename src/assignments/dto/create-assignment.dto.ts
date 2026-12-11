@@ -14,6 +14,7 @@ export class CreateAssignmentDto {
     description: 'ID del grupo académico al que pertenece la asignación.',
     example: 1,
     type: Number,
+    minimum: 1,
   })
   @Type(() => Number)
   @IsInt({ message: 'El ID del grupo debe ser un número entero.' })
@@ -38,6 +39,9 @@ export class CreateAssignmentDto {
   })
   @IsString({ message: 'Las instrucciones deben ser una cadena de texto.' })
   @IsNotEmpty({ message: 'Las instrucciones son obligatorias.' })
+  @MaxLength(2000, {
+    message: 'Las instrucciones no pueden exceder los 2000 caracteres.',
+  })
   instructions!: string;
 
   @ApiProperty({

@@ -85,13 +85,18 @@ export class UsersService {
     });
 
     return {
-      message: 'Usurario creado exitosamente.',
+      message: 'Usuario creado exitosamente.',
       user,
     };
   }
 
   async findAll() {
     return this.prisma.user.findMany({
+      where: {
+        role: {
+          in: [UserRole.ADMIN, UserRole.RECEPTIONIST, UserRole.TEACHER],
+        },
+      },
       select: {
         id: true,
         firstName: true,
@@ -110,8 +115,13 @@ export class UsersService {
   }
 
   async findOne(id: number) {
-    const user = await this.prisma.user.findUnique({
-      where: { id },
+    const user = await this.prisma.user.findFirst({
+      where: {
+        id,
+        role: {
+          in: [UserRole.ADMIN, UserRole.RECEPTIONIST, UserRole.TEACHER],
+        },
+      },
       select: {
         id: true,
         firstName: true,
@@ -122,11 +132,6 @@ export class UsersService {
         role: true,
         status: true,
         createdAt: true,
-        student: {
-          select: {
-            enrollmentCode: true,
-          },
-        },
         teacher: {
           select: {
             specialty: true,
